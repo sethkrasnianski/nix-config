@@ -110,6 +110,10 @@ Paths are relative to the repository root. Follow the
         │   ├── SKILL.md
         │   └── references/              # command reference, stack design, troubleshooting
         ├── please-continue/SKILL.md     # resumes interrupted work after sleep or a stalled session
+        ├── restart-procedure/           # saves every open agent session before a restart, then prints resume commands
+        │   ├── SKILL.md
+        │   ├── scripts/restart-ledger.sh
+        │   └── tests/restart-ledger-test.sh
         ├── ste-writing/                 # Simplified Technical English guidance and prose checker
         │   ├── SKILL.md
         │   └── scripts/ste-lint.py      # mechanical prose checks, run with Python from nix shell
