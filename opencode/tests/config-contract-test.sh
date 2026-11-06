@@ -34,7 +34,8 @@ require local-profile.nix 'localConfigPath'
 require plugins/local-llm-routing.js 'execFileSync'
 require plugins/local-llm-routing.js 'profile?.builtInAgents'
 require plugins/local-llm-routing.js 'reasoningEffort'
-require plugins/redact-credentials.js 'tool.execute.after'
+require plugins/redact-credentials.js 'id: "redact-credentials"'
+require plugins/redact-credentials.js '"execute.after"'
 require ../home/default.nix 'plugins/redact-credentials.js'
 if grep -qF 'local-agents.json' "$ROOT/../home/default.nix"; then
   printf 'Home Manager must not generate the OpenCode local profile\n' >&2
@@ -43,6 +44,16 @@ fi
 if grep -qF 'config.model = profile.model' "$ROOT/plugins/local-llm-routing.js"; then
   printf 'local routing must not override the top-level OpenCode model\n' >&2
   exit 1
+fi
+
+# Plugin behavior tests drive the real plugin files with a fake OpenCode context.
+if command -v node >/dev/null 2>&1; then
+  for plugin_test in "$ROOT"/tests/*-test.mjs; do
+    output="$(node "$plugin_test" 2>&1)" || { printf '%s\n' "$output" >&2; exit 1; }
+    printf '%s\n' "${output##*$'\n'}"
+  done
+else
+  printf 'SKIPPED plugin behavior tests: node not found\n' >&2
 fi
 
 printf 'config contracts passed\n'

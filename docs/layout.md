@@ -90,7 +90,7 @@ Paths are relative to the repository root. Follow the
 │   ├── skills/                          # OpenCode auto-agent skills
 │   ├── plugins/                         # OpenCode runtime plugins
 │   ├── scripts/                         # PR watcher and history finalizer helpers
-│   ├── tests/                           # auto-agent contract tests
+│   ├── tests/                           # auto-agent contract tests and plugin behavior tests
 │   ├── install.sh                       # standalone per-item symlink installer and uninstaller
 │   └── README.md                        # auto-agent usage and maintenance guide
 ├── scripts/

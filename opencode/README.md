@@ -295,23 +295,33 @@ true.
 ## Tool-result credential redaction
 
 The global `plugins/redact-credentials.js` plugin reads `GITHUB_MCP_PAT` from
-the OpenCode process environment and replaces every exact occurrence with
-`[REDACTED]` in the result's `output` and string values in `metadata` before the
-tool result is returned to the model. This keeps `opencode debug config`
-available while leaving the surrounding configuration readable. The hook
-skips an unset or empty credential and never logs it.
+the environment of the process that runs it. It replaces every exact occurrence
+with `[REDACTED]` in the tool result before the result is stored and sent to the
+model. It covers the result's `output`, `content`, and `metadata`, and the text
+of an error result. This keeps `opencode debug config` available while leaving
+the surrounding configuration readable. The hook skips an unset or empty
+credential and never logs it.
 
-An isolated OpenCode 1.18.30 test session used a local mock model to run
-`opencode debug config` with a fake credential. The model's follow-up request
-and the final persisted tool part/export were redacted. The session event table
-still contained a raw matching streamed event, and with a low output limit the
-full `tool-output` truncation file retained the raw Authorization value. The
-after hook therefore does not provide clean local persistence; it mutates the
-result only after those streamed events and files may have been written. If
-clean local persistence is required, an earlier interception point must also
-cover session-event writes and truncation-file creation. The test did not alter
-`opencode debug config` behavior. Restart OpenCode after installing the plugin;
-plugins are loaded at startup.
+OpenCode v2 runs plugins in its shared background service, not in each
+terminal. The service has the environment of the `opencode` command that
+started it. If it started without `GITHUB_MCP_PAT`, or before the token changed,
+the plugin redacts nothing. Run `opencode service restart` from a shell that
+has the current token.
+
+The plugin is a plain `{ id, setup }` definition with no import. OpenCode v2
+checks only that shape. A bare file in `~/.config/opencode/plugins` cannot
+resolve the `@opencode/plugin` package, and the v1 form (an exported function
+that returns hooks) no longer loads.
+
+An end-to-end test on OpenCode 2.2.1 used a private server and a local mock
+model. The model ran `echo "$GITHUB_MCP_PAT"` through the shell tool with a fake
+credential. Without the plugin, the model's follow-up request contained the
+credential. With the plugin, it contained `[REDACTED]`. The hook runs after the
+shell tool writes its raw output file, so that file in OpenCode's data
+directory still holds the credential. The hook therefore does not give clean
+local persistence. If you need that, an earlier interception point must also
+cover those writes. `tests/redact-credentials-test.mjs` covers the behavior of
+the plugin without a server.
 
 ## Design notes
 
