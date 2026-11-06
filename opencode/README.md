@@ -60,7 +60,7 @@ one small background script — no separate runtime, no SDK app to maintain.
 
 ## Requirements
 
-- [OpenCode](https://opencode.ai) (tested on 1.1.14+)
+- [OpenCode](https://opencode.ai) v2 (tested on 2.2.1; the plugins need v2)
 - `git`, `gh` (authenticated: `gh auth login`)
 - A model provider with the five models below (or your own substitutes —
   see [Changing models](#changing-models))
@@ -250,7 +250,7 @@ skills/      address-pr-feedback, prune-worktrees,
                                  — this harness's own doctrine, shared by
                                    every agent above instead of duplicated
                                    per-prompt
-plugins/     local-llm-routing.js — local agent inference overlay and Ollama provider
+plugins/     local-llm-routing.js — local agent inference overlay and Ollama context cap
               redact-credentials.js — redact the active GitHub MCP credential from tool results
 local-profile.nix  startup evaluator for ~/.config/nix/local.nix
 scripts/     pr-watch.sh  (installed as `auto-pr-watch`)
@@ -265,10 +265,41 @@ At startup, the bundled plugin evaluates `~/.config/nix/local.nix` through
 setting can carry `model` and `reasoningEffort`; the overlay never changes the
 top-level `model` or the static variants in `opencode.jsonc`. `agents` contains
 the selected custom-agent profile, merged with host-local overrides. The
-bundled plugin overlays only inference fields, leaving prompts, permissions,
-and other agent fields unchanged. `local.opencode.agents.provider` is a
-profile key, not an OpenCode provider declaration; `build` and `plan` are
-reserved for `local.opencode.build` and `.plan`.
+bundled plugin overlays only inference fields (a model with its variant,
+`temperature`, `top_p`, and `reasoningEffort`), leaving prompts, permissions,
+and other agent fields unchanged. It updates agents that exist and never
+creates one. `local.opencode.agents.provider` is a profile key, not an OpenCode
+provider declaration; `build` and `plan` are reserved for
+`local.opencode.build` and `.plan`.
+
+The plugins need OpenCode v2 (tested on 2.2.1). A v2 plugin is a plain
+`{ id, setup }` definition with no import; the v1 form, an exported function
+that returns hooks, no longer loads. v2 has no mutable config object, so the
+overlay reaches OpenCode in three ways:
+
+- **Model and variant** go through an agent transform. The configuration
+  (`opencode.jsonc` and the agent files) registers its agents only after every
+  plugin's `setup` has returned, so the plugin registers its transform again on
+  each `agent.updated` event, which puts it after the configuration's. The
+  profile therefore wins over `opencode.jsonc`, and it reaches the agents that
+  the agent files define.
+- **`temperature`, `top_p`, and `reasoningEffort`** go through a session
+  `context` hook on each model request. On 2.2.1 the model request carries an
+  agent's `temperature`, `top_p`, and `options` from no other place: an agent in
+  `opencode.jsonc` with those keys sends none of them. The hook does not send a
+  reasoning effort to Ollama models.
+- **Ollama** needs no provider block. v2 discovers the installed models from
+  the Ollama server at `127.0.0.1:11434`, with each model's native context
+  window. Ollama applies `OLLAMA_CONTEXT_LENGTH` to every model it serves, so
+  when `local.llm.enable` is true the plugin caps each Ollama model to
+  `local.llm.contextLength`, with at most half of the window reserved for
+  output.
+
+A plugin that fails to load does not stop OpenCode; the agents then keep the
+repository defaults. `opencode api plugin.list` shows each plugin's status and
+error; the first call after a restart can return an empty list while OpenCode
+loads the location, so repeat it. The OpenCode log has a `failed to load
+plugin` line for each failure.
 
 For example, the startup-generated built-in overlay can contain:
 
@@ -285,12 +316,13 @@ The built-in Plan agent is separate from this repository's `/plan` command.
 built-in Plan settings belong in `local.opencode.plan`.
 
 Changing OpenCode settings in `~/.config/nix/local.nix` requires only an
-OpenCode restart; no rebuild is needed. Direct edits to the linked
+OpenCode restart (`opencode service restart` for the shared background
+service); no rebuild is needed. Direct edits to the linked
 `opencode/opencode.jsonc` or `plugins/local-llm-routing.js` have the same
 restart-only behavior. Changes to Ollama's system service settings still
 require a rebuild. If `local.nix` is absent, the repository defaults are used
-and Ollama is disabled. Ollama is registered only when `local.llm.enable` is
-true.
+and the Ollama context cap is off. `tests/local-llm-routing-test.mjs` covers
+the plugin without a server.
 
 ## Tool-result credential redaction
 

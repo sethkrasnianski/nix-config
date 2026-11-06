@@ -31,7 +31,8 @@ require ../modules/local-agents.nix 'local.opencode.plan'
 require ../modules/local-agents.nix 'localOpenCodeBuiltInAgents'
 require local-profile.nix 'builtins.getFlake'
 require local-profile.nix 'localConfigPath'
-require plugins/local-llm-routing.js 'execFileSync'
+require plugins/local-llm-routing.js 'id: "local-llm-routing"'
+require plugins/local-llm-routing.js 'execFile'
 require plugins/local-llm-routing.js 'profile?.builtInAgents'
 require plugins/local-llm-routing.js 'reasoningEffort'
 require plugins/redact-credentials.js 'id: "redact-credentials"'
@@ -43,6 +44,11 @@ if grep -qF 'local-agents.json' "$ROOT/../home/default.nix"; then
 fi
 if grep -qF 'config.model = profile.model' "$ROOT/plugins/local-llm-routing.js"; then
   printf 'local routing must not override the top-level OpenCode model\n' >&2
+  exit 1
+fi
+# OpenCode v2 ignores a plugin that exports a function; it needs { id, setup }.
+if grep -qE '^export default (async )?function' "$ROOT"/plugins/*.js; then
+  printf 'plugins must export a v2 { id, setup } definition, not a function\n' >&2
   exit 1
 fi
 
