@@ -94,6 +94,17 @@ final: prev: {
       };
   };
 
+  # Build Teleport with Go 1.26. Its github.com/charlievieth/strcase dependency
+  # panics at startup unless its Unicode tables match the compiler's
+  # unicode.Version, and Go 1.27 moved from 15.0.0 to 17.0.0. The panic is in
+  # package init, so every Teleport binary fails, not only the install check.
+  # `teleport` is an alias for `teleport_18`, so this covers both.
+  # Drop this override once a routine `nix flake update` reaches nixpkgs commit
+  # 38a57aadea65 ("teleport_18: fix build by pinning Go 1.26").
+  teleport_18 = prev.teleport_18.override {
+    buildGoModule = final.buildGo126Module;
+  };
+
   # Use the Codex 0.167.0 package from the nixpkgs-unstable registry channel.
   # Its pinned package set keeps the daemon, voice, and V8 runtimes compatible.
   codex =
