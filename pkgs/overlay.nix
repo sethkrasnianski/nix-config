@@ -94,15 +94,15 @@ final: prev: {
       };
   };
 
-  # Use the Codex 0.165.0 package from the nixpkgs-unstable registry channel.
+  # Use the Codex 0.167.0 package from the nixpkgs-unstable registry channel.
   # Its pinned package set keeps the daemon, voice, and V8 runtimes compatible.
   codex =
     let
       codexPkgs =
         import
           (builtins.fetchTarball {
-            url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1104102.e62746b0b472/nixexprs.tar.zst";
-            sha256 = "sha256-GYpArmwi/iMuX2ov31oCBhAXRMJdNX9kOl2LZHCuR6M=";
+            url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1109744.4fe25e12eb9f/nixexprs.tar.zst";
+            sha256 = "sha256-4/Yzr1fWTh/zBAR1tR84ZQ1Zhmor8AXwgD4AS7sPn60=";
           })
           {
             inherit (prev.stdenv.hostPlatform) system;
