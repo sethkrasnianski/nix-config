@@ -10,24 +10,24 @@ final: prev: {
   # just the manifest is equivalent to taking the newer package without fetching
   # another nixpkgs tree. Values are from Anthropic's compressed release manifest
   # (the plain manifest has different checksums):
-  # https://downloads.claude.ai/claude-code-releases/2.1.312/manifest.zst.json.
-  # Drop this override once a routine `nix flake update` reaches claude-code 2.1.312.
+  # https://downloads.claude.ai/claude-code-releases/2.1.322/manifest.zst.json.
+  # Drop this override once a routine `nix flake update` reaches claude-code 2.1.322.
   claude-code = prev.claude-code.override {
     manifest = {
-      version = "2.1.312";
+      version = "2.1.322";
       platforms = {
         # keys are "${hostPlatform.node.platform}-${hostPlatform.node.arch}"
         linux-x64 = {
           binary = "claude.zst";
-          checksum = "6fb9e329947c003740be888f98db1aecaa238d6c7d9ceef8581eb71d5a59480b";
+          checksum = "9bb7558bd992ca457e6458bf1686572f7a3156b8331dd8443391dbfe590c1eed";
         };
         linux-arm64 = {
           binary = "claude.zst";
-          checksum = "863ee1d2a91a39ee22fa13322582e4c3fb45bfb4739b22ec7e396dde694d8581";
+          checksum = "2c6be1e9fca1dcb894e47e11672f4432f4cf8a879f5e530289ad30802100c5d7";
         };
         darwin-arm64 = {
           binary = "claude.zst";
-          checksum = "7d759495d011057b6e8b8ee911c5be3cd36e9491c71a4ab194a425cdb1418073";
+          checksum = "a542c514a07d0ca09408df2b8608be6c524389f232327d196b26f5b41056b813";
         };
       };
     };
