@@ -105,15 +105,15 @@ final: prev: {
     buildGoModule = final.buildGo126Module;
   };
 
-  # Use the Codex 0.167.0 package from the nixpkgs-unstable registry channel.
+  # Use the Codex 0.169.0 package from the nixpkgs-unstable registry channel.
   # Its pinned package set keeps the daemon, voice, and V8 runtimes compatible.
   codex =
     let
       codexPkgs =
         import
           (builtins.fetchTarball {
-            url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1109744.4fe25e12eb9f/nixexprs.tar.zst";
-            sha256 = "sha256-4/Yzr1fWTh/zBAR1tR84ZQ1Zhmor8AXwgD4AS7sPn60=";
+            url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1122334.e21fec321d73/nixexprs.tar.zst";
+            sha256 = "sha256-i4bQ1+DYOg+08KQNJDtmhTlFnn1DYUMKGzVOfBt23mQ=";
           })
           {
             inherit (prev.stdenv.hostPlatform) system;
