@@ -21,11 +21,11 @@ let
   sources = {
     x86_64-linux = {
       platform = "linux-x64";
-      hash = "sha256-CWWZYd/eIBzDnx5ptgc4XXCNo+WR8mek/qBJcK+4sAU=";
+      hash = "sha256-ufZT9MMug6InDwtS7epqcse9vR97XD5kxV51FXCU87M=";
     };
     aarch64-darwin = {
       platform = "darwin-arm64";
-      hash = "sha256-LwiUgR+LoEfrGHTMHXOS9FwNYTW+YJDnYBmD3hem0dc=";
+      hash = "sha256-brCCxm9SWblTw48hxyBV0RlC+mE3Jxil6rJWAyR71Jw=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
@@ -43,7 +43,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "prime-agent";
-  version = "0.10.2";
+  version = "0.10.5";
 
   src = fetchurl {
     url = "https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v${finalAttrs.version}/prime-agent-${finalAttrs.version}-${source.platform}.tar.gz";
