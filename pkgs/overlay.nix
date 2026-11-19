@@ -32,20 +32,4 @@ final: prev: {
       };
     };
   };
-
-  # Use the Codex 0.169.0 package from the nixpkgs-unstable registry channel.
-  # Its pinned package set keeps the daemon, voice, and V8 runtimes compatible.
-  codex =
-    let
-      codexPkgs =
-        import
-          (builtins.fetchTarball {
-            url = "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1122334.e21fec321d73/nixexprs.tar.zst";
-            sha256 = "sha256-i4bQ1+DYOg+08KQNJDtmhTlFnn1DYUMKGzVOfBt23mQ=";
-          })
-          {
-            inherit (prev.stdenv.hostPlatform) system;
-          };
-    in
-    codexPkgs.codex;
 }
