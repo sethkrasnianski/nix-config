@@ -1,7 +1,9 @@
 // Behavior test for plugins/local-llm-routing.js: load the plugin with a fake
 // OpenCode context, then replay the registered transforms and hooks against fake
-// registries that follow the v2 editors. Needs only node.
+// registries that follow the v2 editors. Needs node. The last tests also run the
+// real nix evaluator, so they need nix and are skipped without it.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -465,4 +467,86 @@ await test("a failing evaluation reports nix's own message", async () => {
   await assert.rejects(plugin.setup(makeContext()), /Unable to evaluate OpenCode local profile: assertion failed: bad local\.nix/);
 });
 
-console.log(`local-llm-routing: ${count} behavior tests passed`);
+// The startup path with no stub: a real local.nix goes through the real
+// local-profile.nix evaluator, and the plugin applies what comes out.
+const haveNix = spawnSync("nix", ["--version"], { stdio: "ignore" }).status === 0;
+let skipped = 0;
+const nixTest = (name, fn) => {
+  if (haveNix) return test(name, fn);
+  skipped += 1;
+  console.log(`skip - ${name} (nix not found)`);
+};
+
+const localNix = (buildModel) => `{ ... }:
+{
+  local.opencode.build = {
+    model = "${buildModel}";
+    reasoningEffort = "high";
+  };
+  local.opencode.plan.model = "test/plan";
+  local.opencode.agents = {
+    provider = "test-profile";
+    providers."test-profile".selected.model = "test/custom";
+  };
+}
+`;
+
+// The agents OpenCode has registered by the time the transform runs.
+const startupAgents = () =>
+  new Map([
+    ["build", { id: "build", mode: "primary", model: { providerID: "cloud", id: "build", variant: "medium" } }],
+    ["plan", { id: "plan", mode: "primary", model: { providerID: "cloud", id: "plan", variant: "medium" } }],
+    ["selected", { id: "selected", mode: "subagent" }],
+  ]);
+
+// Start the plugin on a real local.nix, or on none when `source` is undefined,
+// then replay its agent transforms onto the startup agents.
+async function startOnLocalNix(source) {
+  const localConfig = path.join(tmp, "local.nix");
+  if (source === undefined) fs.rmSync(localConfig, { force: true });
+  else fs.writeFileSync(localConfig, source);
+  process.env.OPENCODE_LOCAL_CONFIG = localConfig;
+  process.env.OPENCODE_LOCAL_LLM_PROFILE = "";
+  delete process.env.OPENCODE_LOCAL_PROFILE_EVALUATOR;
+  delete process.env.OPENCODE_NIX;
+  const ctx = makeContext();
+  await plugin.setup(ctx);
+  const agents = startupAgents();
+  ctx.recorded.replay(agents);
+  const parameters = (agent, providerID) => {
+    const event = { agent, model: { providerID }, options: {} };
+    for (const callback of ctx.recorded.context) callback(event);
+    return event.options;
+  };
+  return { recorded: ctx.recorded, agents, parameters };
+}
+
+await nixTest("a local.nix sets the built-in and custom agents through the real evaluator", async () => {
+  const { recorded, agents, parameters } = await startOnLocalNix(localNix("test/build-v1"));
+  // The built-in agents take the new model and keep their static variant.
+  assert.deepEqual(agents.get("build").model, { providerID: "test", id: "build-v1", variant: "medium" });
+  assert.deepEqual(agents.get("plan").model, { providerID: "test", id: "plan", variant: "medium" });
+  assert.deepEqual(agents.get("selected").model, { providerID: "test", id: "custom" });
+  assert.deepEqual(parameters("build", "test"), { reasoningEffort: "high" });
+  assert.deepEqual(parameters("plan", "test"), {});
+  assert.equal(recorded.model.length, 0, "Ollama must stay off");
+});
+
+await nixTest("a changed local.nix applies at the next start", async () => {
+  await startOnLocalNix(localNix("test/build-v1"));
+  const { agents } = await startOnLocalNix(localNix("test/build-v2"));
+  assert.deepEqual(agents.get("build").model, { providerID: "test", id: "build-v2", variant: "medium" });
+});
+
+await nixTest("without a local.nix the agents keep their own models and settings", async () => {
+  const { recorded, agents, parameters } = await startOnLocalNix(undefined);
+  assert.deepEqual(agents.get("build").model, { providerID: "cloud", id: "build", variant: "medium" });
+  assert.deepEqual(agents.get("plan").model, { providerID: "cloud", id: "plan", variant: "medium" });
+  assert.equal(agents.get("selected").model, undefined);
+  assert.deepEqual(parameters("build", "cloud"), {});
+  assert.equal(recorded.model.length, 0, "Ollama must stay off");
+});
+
+console.log(
+  `local-llm-routing: ${count} behavior tests passed` + (skipped > 0 ? `, ${skipped} skipped (nix not found)` : ""),
+);

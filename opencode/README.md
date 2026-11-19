@@ -322,7 +322,8 @@ service); no rebuild is needed. Direct edits to the linked
 restart-only behavior. Changes to Ollama's system service settings still
 require a rebuild. If `local.nix` is absent, the repository defaults are used
 and the Ollama context cap is off. `tests/local-llm-routing-test.mjs` covers
-the plugin without a server.
+the plugin without a server. When nix is present, it also runs a sample
+`local.nix` through the real `local-profile.nix` evaluator.
 
 ## Tool-result credential redaction
 
