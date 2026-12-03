@@ -6,6 +6,8 @@
 }:
 
 {
+  imports = [ ./nix-ld.nix ];
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
