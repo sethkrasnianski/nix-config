@@ -40,6 +40,29 @@ that external skill through the current project's `.agents/` directory. For a
 single known file or symbol, use the client's built-in file/content search
 directly instead of invoking the skill.
 
+## Safety and permissions
+
+- Never stop a process with `pkill -f`, `killall`, or `pkill <name>`. Kill only
+  PIDs that you captured when you started the process. Other sessions on the
+  same machine often run identical commands, and a pattern match kills their work.
+- Treat a permission denial or a sandbox block as a decision. Stop that line of
+  action and report it verbatim: what you tried and why. Do not reach the same
+  goal by another route. This includes reading credential files, switching
+  roles, and retrying with variations. Never guess passwords. Label any evidence
+  gathered after a denial exactly as you obtained it.
+- When a delegated job reports a sandbox block, ask the user before you run that
+  check yourself.
+- Call a check "read-only" only when it uses API reads such as `get`, `list`,
+  `describe`, and `logs`. Port-forward, `exec`, and HTTP requests to a running
+  service are not reads, even a GET to a health endpoint. Label each step by
+  what it touches. Ask before you send requests to a live service when the
+  user said "read-only".
+- Follow the instructions of the repository you work in, plus the global,
+  workspace, and host instruction files that your tool loads. Do not copy rules
+  from another repository into a change or a sub-agent brief, even when the rule
+  looks like good practice. Propose the rule as a separate change in the other
+  repository.
+
 ## Host instructions
 
 Claude Code loads the host file through this import. A missing file is skipped.
