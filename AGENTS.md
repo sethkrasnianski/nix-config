@@ -103,9 +103,16 @@ installation notes.
   boundaries, and run `opencode/tests/` before evaluating the flake outputs.
 
 - Host-specific agent instructions live outside the repo in
-  `~/.config/agents/AGENTS.local.md` (never committed). The shared
-  `agents/AGENTS.md` tells every agent CLI to read it when present, so no
-  per-tool wiring or rebuild is needed.
+  `~/.config/agents/AGENTS.local.md` (never committed). Claude Code loads the
+  file through the `@` import at the end of `agents/AGENTS.md`. OpenCode loads
+  it through `instructions` in `opencode/opencode.jsonc`. Codex ignores `@`
+  imports, so the "Start of a session" section of `agents/AGENTS.md` tells
+  every tool to read the file. A missing file is skipped. No rebuild is needed.
+- Workspace instructions are the `AGENTS.md` files in the parent directories of
+  a repository. Claude Code loads `CLAUDE.md` in every parent directory.
+  OpenCode loads `AGENTS.md` up to `$HOME`. Codex stops at the repository root,
+  so the same "Start of a session" section tells it to read them. Put the
+  pointer at the top of the file. Codex ignored a pointer at the end.
 
 ## Hard rules
 

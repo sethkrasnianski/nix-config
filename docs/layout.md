@@ -81,7 +81,7 @@ Paths are relative to the repository root. Follow the
 ├── prime/
 │   └── settings.json                    # global Prime Agent settings, linked from ~/.prime/agent/settings.json
 ├── opencode/
-│   ├── opencode.jsonc                   # global OpenCode settings
+│   ├── opencode.jsonc                   # global OpenCode settings, including the host instructions file
 │   ├── agent-defaults.nix               # repository-owned model and inference profiles
 │   ├── local-profile.nix                # startup evaluator for ~/.config/nix/local.nix
 │   ├── tui.json                         # global OpenCode UI theme
@@ -98,7 +98,7 @@ Paths are relative to the repository root. Follow the
 │   ├── context_envrcs.py                # generated .envrc ownership, replacement, and removal
 │   └── rebuild-local.sh                 # bootstrap wrapper for the config command
 └── agents/                              # shared agent configuration, linked from ~/.agents
-    ├── AGENTS.md                        # canonical global instructions, aliased into each agent tool
+    ├── AGENTS.md                        # canonical global instructions, aliased into each agent tool, with the host and workspace layers
     ├── mcp.json                         # shared MCP servers, passed to Claude Code through its shell wrapper
     ├── .skill-lock.json                 # source and hash of upstream skills, written by gh skill
     └── skills/

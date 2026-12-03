@@ -4,6 +4,18 @@ Tool-agnostic guidance applied across every project. Source of truth lives in
 this repo's `agents/AGENTS.md`; each agent CLI reads it through an alias into
 `~/.agents`.
 
+## Start of a session
+
+Before your first action, read these files when they exist. Skip any file whose
+text is already in your context.
+
+- Host instructions: `~/.config/agents/AGENTS.local.md`. It holds rules for this
+  computer only. Claude Code loads it through the import at the end of this
+  file. OpenCode loads it through its `instructions` setting.
+- Workspace instructions: each `AGENTS.md` in the parent directories of the
+  repository root, from the outermost down to your home directory. Skip a parent
+  directory that is itself a Git checkout.
+
 ## General guidelines
 
 - Favor quality, simplicity, robustness, scalability, and long-term maintainability when making technical decisions; do not over-optimize for short-term development cost.
@@ -27,3 +39,9 @@ finding implementations related to a known location. Do not try to resolve
 that external skill through the current project's `.agents/` directory. For a
 single known file or symbol, use the client's built-in file/content search
 directly instead of invoking the skill.
+
+## Host instructions
+
+Claude Code loads the host file through this import. A missing file is skipped.
+
+@~/.config/agents/AGENTS.local.md
