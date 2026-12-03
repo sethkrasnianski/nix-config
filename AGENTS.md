@@ -92,9 +92,10 @@ installation notes.
   `gh skill install <owner/repo> <skill> --scope user`. `gh skill` puts source
   metadata in each `SKILL.md` frontmatter and records the source and tree hash
   in `agents/.skill-lock.json`. Both are tool-written: do not edit them by
-  hand. OpenCode reads `~/.config/opencode/skills` (= `opencode/skills/`), not
-  `~/.agents`, so a skill installed for OpenCode as well has a second copy
-  there. Update with `gh skill update <skill>` (`--dry-run` only reports).
+  hand. OpenCode reads `~/.config/opencode/skills` (= `opencode/skills/`) and
+  also `~/.agents/skills`. A skill installed for OpenCode as well has a second
+  copy in `opencode/skills/`, and that copy wins a name clash. Update with
+  `gh skill update <skill>` (`--dry-run` only reports).
   It finds and updates both copies, and it overwrites local edits, so change a
   vendored skill upstream, not here. Commit the two copies and the lock file
   together.
