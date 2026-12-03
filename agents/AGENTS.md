@@ -101,6 +101,17 @@ directly instead of invoking the skill.
   to your verdict. When the user already decided the point, reject the
   suggestion and cite the decision.
 
+## Writing for the user
+
+- Compose every message that the user sends as themselves (Slack, DMs,
+  comments, email) with the style guide that the host instructions name. Read
+  it first, each time. Draft only. Never send. Show each draft as its own fenced
+  `markdown` code block, with any explanation outside the block. When the host
+  instructions name no style guide, ask the user.
+- Make an inline review comment stand alone. It must make sense from its
+  anchored lines and its own text. Quote the lines it relies on, or anchor where
+  that code is. State the path, line, and side beside the draft.
+
 ## Host instructions
 
 Claude Code loads the host file through this import. A missing file is skipped.
