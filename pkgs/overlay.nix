@@ -109,4 +109,11 @@ final: prev: {
           };
     in
     codexPkgs.codex;
+
+  # Go 1.26.11 refuses to link Teleport's Rust RDP client: it rejects the
+  # `-l:librdp_client.a` cgo flag and the LLVM bitcode inside the archive. The
+  # client only serves Windows desktops from a Teleport agent, which no host
+  # here runs; tsh and tctl do not use it. Drop this once nixpkgs' Teleport
+  # builds with the RDP client again.
+  teleport_18 = prev.teleport_18.override { withRdpClient = false; };
 }
