@@ -63,6 +63,31 @@ directly instead of invoking the skill.
   looks like good practice. Propose the rule as a separate change in the other
   repository.
 
+## Git and pull requests
+
+- Never create a merge commit on a branch. Do not run `git merge main` into a
+  branch, and do not use the GitHub "Update branch" button. Rebase onto the base
+  branch and push with `--force-with-lease`. To refresh a PR's checks, push.
+  A re-run of old checks reuses the old merge commit.
+- Resolve the lease value from the remote, then pass it:
+  `old=$(git ls-remote origin refs/heads/<branch> | cut -f1)` and
+  `--force-with-lease=<branch>:$old`. Never type a SHA by hand. A lease with no
+  value protects nothing.
+- Keep a branch's commits atomic while you resolve review feedback. Make each
+  fix a `git commit --fixup=<sha>` of the commit that introduced the code. Then
+  run `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>`. Add a new
+  commit only when no existing commit owns the change.
+- Before you write a PR body, find and read the repository's PR template. Check
+  the repository root and `.github/`. Fill every section.
+- Leave commit maps out of PR text. The commit titles already say what each
+  commit does. Remove an existing map. Do not update it.
+- In a PR's verification section, state what you ran and what it showed. Never
+  report a bare pass count when the run had failures. Give the count and name
+  each failing test with its evidence.
+- Read a pull request's reviews and inline threads before you drop or split a
+  commit from it, because the commit may answer a reviewer. Check a run's
+  conclusion before you call a cancelled check a failure.
+
 ## Host instructions
 
 Claude Code loads the host file through this import. A missing file is skipped.
