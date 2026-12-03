@@ -88,6 +88,19 @@ directly instead of invoking the skill.
   commit from it, because the commit may answer a reviewer. Check a run's
   conclusion before you call a cancelled check a failure.
 
+## CI and review
+
+- A pull request's CI tests the branch merged with current main. Local checks on
+  the branch cannot see a red main. Before you push, or report a PR as green,
+  fetch main and check its recent runs of the same workflows. State a red main
+  at the start of the report.
+- When a PR check fails, compare it with main's run of the same workflow. Look
+  for an open fix PR before you investigate your own change.
+- Before you accept a review suggestion, search project notes and handoff files
+  for an earlier decision by the user on that point. Show the prior decision next
+  to your verdict. When the user already decided the point, reject the
+  suggestion and cite the decision.
+
 ## Host instructions
 
 Claude Code loads the host file through this import. A missing file is skipped.
