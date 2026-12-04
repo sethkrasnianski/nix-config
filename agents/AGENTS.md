@@ -145,6 +145,13 @@ directly instead of invoking the skill.
 - Make an inline review comment stand alone. It must make sense from its
   anchored lines and its own text. Quote the lines it relies on, or anchor where
   that code is. State the path, line, and side beside the draft.
+- Write each pull request reference as `PR#<number>`, for example `PR#2239`.
+  Never write a bare `#2239`, `PR 2239`, or `pull request #2239`. This covers
+  every message, report, file, and note that you write. Write a tracker ticket by
+  its own key, for example `ABC-123`. Then the reader can tell a pull request
+  from a ticket. When you edit a line that holds an older reference, convert it.
+  In GitHub text that must auto-link or close an issue, such as `Fixes #123`,
+  write the bare `#<number>`.
 
 ## Host instructions
 
