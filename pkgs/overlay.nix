@@ -4,6 +4,7 @@
 final: prev: {
   prime-agent = final.callPackage ./prime-agent { };
   synergy3 = final.callPackage ./synergy3 { };
+  anthropic-cli = final.callPackage ./anthropic-cli { };
 
   # Our nixpkgs pin lags Claude Code releases. Its derivation takes its version
   # and platform checksums from one overridable `manifest` argument, so swapping

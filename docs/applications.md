@@ -23,6 +23,7 @@ with the desktop.
 | Spotify | ✅ | ✅ | Nix, shared per-user configuration — `home/default.nix` |
 | Obsidian | ✅ | ✅ | Nix, shared per-user configuration — `home/default.nix` |
 | doctl | ✅ | ✅ | Nix, shared per-user configuration — `home/default.nix` |
+| Anthropic CLI (`ant`) | ✅ `anthropic-cli` | ✅ `anthropic-cli` | Pinned custom package, shared per-user configuration — `pkgs/anthropic-cli/`, `home/default.nix` |
 | Pi coding agent | ✅ `pi-coding-agent` | ✅ `pi-coding-agent` | Nix, shared per-user configuration — `home/default.nix` |
 | Signal | ✅ `signal-desktop` | ✅ `signal-desktop` | Nix, shared per-user configuration — `home/default.nix` |
 | Synergy 3 | ✅ Flatpak bundle | ✅ Apple Silicon DMG | Pinned custom package — `modules/synergy3.nix` / `modules/synergy3-darwin.nix` |

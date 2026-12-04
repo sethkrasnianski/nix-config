@@ -39,6 +39,7 @@ Paths are relative to the repository root. Follow the
 │   └── workspace_test.py                # folder-scoped Git identities and linked worktrees
 ├── pkgs/
 │   ├── overlay.nix                      # custom packages and pinned nixpkgs overrides, shared by both system layers
+│   ├── anthropic-cli/                   # pinned `ant` Claude API CLI releases
 │   ├── prime-agent/                     # pinned native Rust releases for Linux and Apple Silicon
 │   └── synergy3/                        # pinned Flatpak/DMG installers with hash-verified guest-token fetching
 ├── modules/
