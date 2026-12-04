@@ -77,6 +77,8 @@ directly instead of invoking the skill.
   fix a `git commit --fixup=<sha>` of the commit that introduced the code. Then
   run `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>`. Add a new
   commit only when no existing commit owns the change.
+- Open every pull request as a draft as soon as it is ready for one. Do not ask
+  first, and do not open it ready for review.
 - Before you write a PR body, find and read the repository's PR template. Check
   the repository root and `.github/`. Fill every section.
 - Leave commit maps out of PR text. The commit titles already say what each
