@@ -106,6 +106,9 @@ Paths are relative to the repository root. Follow the
         ├── new-project/SKILL.md         # project setup with a flake, direnv, agent instructions, and documentation
         ├── handoff/SKILL.md             # handoff document for another agent
         ├── explain-diff/SKILL.md        # HTML explanation of a diff, branch, or PR
+        ├── codex-delegation/            # Claude Code delegating work to Codex through the Codex plugin
+        │   ├── SKILL.md
+        │   └── references/jobs.md       # launch, status, watchers, resume, and cancel for Codex jobs
         ├── gh-stack/                    # stacked PRs with gh-stack, vendored from github/gh-stack
         │   ├── SKILL.md
         │   └── references/              # command reference, stack design, troubleshooting
