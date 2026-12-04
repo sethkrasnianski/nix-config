@@ -38,7 +38,7 @@ with the desktop.
 
 WhatsApp uses the third-party `karere` GTK4 client on Linux. On macOS, a context can
 install the official `whatsapp-for-mac` client. A context can also install the
-prebuilt `firefox-bin-unwrapped`. `pkgs/overlay.nix` pins its version. The Homebrew casks (`chatgpt`, `parsec`, and
+prebuilt `firefox-bin-unwrapped`. The Homebrew casks (`chatgpt`, `parsec`, and
 `mullvad-vpn`) live in `modules/darwin.nix`. A context can add casks to that list.
 
 The base does not install Claude Desktop. A context installs it, or the organization
