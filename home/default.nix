@@ -44,6 +44,7 @@ in
     opencode
     pi-coding-agent
     prime-agent
+    anthropic-cli
     codex
     doctl
     google-cloud-sdk
