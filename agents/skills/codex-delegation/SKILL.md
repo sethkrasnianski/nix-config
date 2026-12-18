@@ -61,9 +61,14 @@ sub-agents. Performance and cost weigh equally.
 
 - Give an implementer one layer per job, with an explicit completion list. Give
   a large refactor to a Claude implementer. Never run two jobs in one worktree.
-- Pick the newest model of each Codex line from the model cache. List the IDs
-  with `jq -r '.models[].slug' ~/.codex/models_cache.json`. Pass the ID with
+- Pick the newest model of each Codex line from the model cache, with one
+  exception for Astra. List the IDs with
+  `jq -r '.models[].slug' ~/.codex/models_cache.json`. Pass the ID with
   `--model`. A job that is already running keeps its model.
+- Run every Astra job on `gpt-6.3-astra`. Astra 6.2 is retired. Never use
+  `gpt-6.2-astra`, even when the model cache still lists it. The cache can lag a
+  release, so it may not list 6.3. Pass the ID anyway. If Codex rejects it, stop
+  and tell the user. Do not fall back to 6.2.
 - For a Claude sub-agent, set the `model` field of the Agent call to `opus`,
   `sonnet`, `haiku`, or `fable`. Set the `effort` field of the call too. This
   skill is the explicit request that the tool asks for.
