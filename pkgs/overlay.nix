@@ -11,24 +11,24 @@ final: prev: {
   # just the manifest is equivalent to taking the newer package without fetching
   # another nixpkgs tree. Values are from Anthropic's compressed release manifest
   # (the plain manifest has different checksums):
-  # https://downloads.claude.ai/claude-code-releases/2.1.346/manifest.zst.json.
-  # Drop this override once a routine `nix flake update` reaches claude-code 2.1.346.
+  # https://downloads.claude.ai/claude-code-releases/2.1.354/manifest.zst.json.
+  # Drop this override once a routine `nix flake update` reaches claude-code 2.1.354.
   claude-code = prev.claude-code.override {
     manifest = {
-      version = "2.1.346";
+      version = "2.1.354";
       platforms = {
         # keys are "${hostPlatform.node.platform}-${hostPlatform.node.arch}"
         linux-x64 = {
           binary = "claude.zst";
-          checksum = "1f7663578db0a763a9cc295f4176fdcf9c680c019345f4925a77e35f43a3553e";
+          checksum = "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b";
         };
         linux-arm64 = {
           binary = "claude.zst";
-          checksum = "051e9b4128d7d97658950b0a9d0f86d9dafdfa202c2c2cd9442cae1dbbfa9b1a";
+          checksum = "c7b5fbd26effa3ae3de5dfd302e590cba4e4fc334869b5010550899d2440512c";
         };
         darwin-arm64 = {
           binary = "claude.zst";
-          checksum = "c9458c623c8ed12e01f97fd75e7bacb5e401a624b7da2ede0c346e44d30541a3";
+          checksum = "a1b0784bb7e33f44664f9d5017838ccd266b2d63264b9087eb4b24e790a58ec0";
         };
       };
     };
@@ -95,15 +95,15 @@ final: prev: {
       };
   };
 
-  # Use the Codex 0.175.0 package from the nixpkgs-unstable registry channel.
+  # Use the Codex 0.177.4 package from the nixpkgs-unstable registry channel.
   # Its pinned package set keeps the daemon, voice, and V8 runtimes compatible.
   codex =
     let
       codexPkgs =
         import
           (builtins.fetchTarball {
-            url = "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.zst";
-            sha256 = "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=";
+            url = "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1144026.1e69be93f906/nixexprs.tar.zst";
+            sha256 = "sha256-TqYGLvvevR9E1EF4SG3Juq2yTNZ3bhzbSDR5BchNoX4=";
           })
           {
             inherit (prev.stdenv.hostPlatform) system;
